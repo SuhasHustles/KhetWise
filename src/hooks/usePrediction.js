@@ -14,7 +14,7 @@ export function usePrediction(initialEntry) {
 
   useEffect(() => () => request.current?.abort(), [])
 
-  const run = useCallback(async (inputs) => {
+  const run = useCallback(async (inputs, provenance) => {
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
@@ -22,7 +22,7 @@ export function usePrediction(initialEntry) {
     try {
       const result = await predictCrop(inputs, { signal: controller.signal })
       if (controller.signal.aborted) return
-      lastEntry = historyStore.add(inputs, result)
+      lastEntry = historyStore.add(inputs, result, provenance)
       setState({ status: 'success', entry: lastEntry })
     } catch (error) {
       if (controller.signal.aborted) return

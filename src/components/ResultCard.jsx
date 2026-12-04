@@ -2,7 +2,9 @@ import { CalendarDays, Droplets, FlaskConical, Info, Lightbulb, Printer } from '
 import { FIELDS } from '../config/fields.js'
 import { getCrop } from '../data/cropInfo.js'
 import { formatDate, formatNumber, formatPercent } from '../utils/format.js'
+import { DATASET_UNITS_NOTE } from '../content/soilTesting.js'
 import FieldArt from './FieldArt.jsx'
+import ProvenanceNotice from './ProvenanceNotice.jsx'
 import RangeRuler from './RangeRuler.jsx'
 
 export default function ResultCard({ entry, stale, printable = true }) {
@@ -59,8 +61,11 @@ export default function ResultCard({ entry, stale, printable = true }) {
                 </li>
               ))}
             </ul>
+            <p className="mt-2 text-xs text-muted">These are the next-highest scores from the model. They show which other crops fit the patterns in the data. They are not guaranteed outcomes.</p>
           </section>
         )}
+
+        {entry.provenance && <ProvenanceNotice provenance={entry.provenance} />}
 
         <section>
           <h3 className="mb-2 text-base font-semibold">About this crop</h3>
@@ -89,6 +94,8 @@ export default function ResultCard({ entry, stale, printable = true }) {
             </dl>
           )}
         </section>
+
+        <p className="flex gap-2 text-xs leading-relaxed text-muted"><Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />{DATASET_UNITS_NOTE}</p>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <p className="text-xs text-muted">Generated {formatDate(createdAt)}{result.model ? ` by ${result.model}` : ''}</p>

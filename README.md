@@ -68,6 +68,28 @@ python scripts/build_profiles.py path/to/your_dataset.csv
 
 If your dataset has different crops, also update `src/data/cropInfo.js`. The crop notes there are general background written for this app; verify them before relying on them in a report.
 
+## Phase 2 features
+
+| Feature | Where | Notes |
+|---|---|---|
+| Soil test page | `/soil` | Three options: type lab values, upload a Soil Health Card, or read the step-by-step sampling guide |
+| Card reading (OCR) | `POST /extract-soil` on the backend | Needs the Tesseract program installed (see `backend/README.md`). Files are processed in memory and not stored |
+| Verification step | `CardUpload.jsx` | Values read from a card are only suggestions. The farmer edits them and ticks a confirmation box before they can be used |
+| Weather from location | Recommend page | Open-Meteo geocoding and historical weather (no API key). Averages of the last 5 complete years over the chosen growing-season months |
+| Provenance | `ProvenanceNotice.jsx` | Every result records whether soil and weather values were typed, read from a card, estimated from location, or sample values |
+
+### Weather: what is and is not compatible with the model
+
+The public dataset does not document the period behind its temperature, humidity and rainfall columns. Its rainfall range (about 20 to 300 mm) fits an **average monthly** rainfall during the growing season, so the weather lookup returns exactly that: mean daily temperature, mean daily humidity and mean monthly rainfall over the months you select, averaged over past years. It never substitutes today's weather. This is an assumption, it is stated in the interface, and every value can be edited. If you can confirm the dataset's real definition, change `src/services/weatherService.js` to match.
+
+### Known limitations (please read before presenting results)
+
+* **NPK units.** Soil Health Cards report N, P and K in kg/ha. The training dataset does not state its units, and its values (N up to 140, P up to 145, K up to 205) are not obviously kg/ha. KhetWise does **not** convert units. Values are passed as entered, an "outside the reference data" warning appears when they fall outside the training range, and the result page carries a caution.
+* **Accuracy.** The 99% hold-out accuracy shows how well separated the crop groups are inside this dataset. It is not a measure of field accuracy.
+* **OCR is best-effort.** Layouts vary between states and labs. Anything not found is left blank for manual entry.
+* **Weather is an estimate** from reanalysis data on a coarse grid, not a reading from a station at your field. Open-Meteo's free service is for non-commercial use.
+* **Lab addresses are not listed.** The guide links only to official portals (Soil Health Card portal, ICAR KVK portal).
+
 ## Structure
 
 ```
@@ -77,8 +99,12 @@ src/
   data/                crop notes and dataset statistics
   hooks/               prediction state and saved history
   components/          layout, form, result card, range ruler, chart
-  pages/               Overview, Recommend, History, Crops, Soil guide
-tests/                 unit tests
+  pages/               Overview, Soil test, Recommend, History, Crops, Soil guide
+  components/soil/     Manual entry, card upload and review, sampling guide
+  state/inputStore.js  Values being prepared plus where each came from
+  content/             Plain-language guide text (ready for translation)
+tests/                 unit tests (npm test)
+backend/tests/         OCR/parser tests (python -m unittest discover -s tests -v)
 ```
 
 History is stored in the browser's localStorage (last 100 results) and can be exported as CSV.

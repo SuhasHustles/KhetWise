@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
-import { BarChart3, Database, History, Sprout, Wheat } from 'lucide-react'
+import { BarChart3, Database, History, Microscope, Sprout, Wheat } from 'lucide-react'
 import FieldArt from '../components/FieldArt.jsx'
 import HeroExplorer from '../components/HeroExplorer.jsx'
 import { FIELDS } from '../config/fields.js'
@@ -13,7 +13,7 @@ import { formatDate, formatNumber } from '../utils/format.js'
 const CropComparisonChart = lazy(() => import('../components/charts/CropComparisonChart.jsx'))
 
 const STEPS = [
-  ['Enter your readings', 'Add nitrogen, phosphorus, potassium and pH from a soil test, plus temperature and rainfall for your area.'],
+  ['Get your soil values', 'Type them from a lab report, upload your Soil Health Card, or learn how to get a soil test. Fill the weather from your location.'],
   ['The model compares patterns', 'Your values go to a classifier that has learned, from labelled records, which conditions go with which crop.'],
   ['Read the recommendation', 'See the suggested crop, the confidence when the model provides it, and how your values compare with that crop.'],
 ]
@@ -37,7 +37,8 @@ export default function Dashboard() {
             <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl">Find the crop your soil is ready for</h1>
             <p className="mt-5 max-w-md text-white/80">KhetWise recommends crops from soil nutrients, pH, rainfall and temperature, using patterns mined from a labelled agricultural dataset.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/recommend" className="btn btn-accent text-base"><Sprout className="size-5" aria-hidden />Get a recommendation</Link>
+              <Link to="/soil" className="btn btn-accent text-base"><Microscope className="size-5" aria-hidden />Start with your soil test</Link>
+              <Link to="/recommend" className="btn bg-white/10 text-base text-white hover:bg-white/20"><Sprout className="size-5" aria-hidden />Get a recommendation</Link>
               <Link to="/guide" className="btn bg-white/10 text-white hover:bg-white/20">Understand the inputs</Link>
             </div>
           </div>

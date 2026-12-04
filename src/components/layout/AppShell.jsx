@@ -1,12 +1,13 @@
 import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { BookOpen, FlaskConical, History, LayoutDashboard, Sprout, Wheat } from 'lucide-react'
+import { BookOpen, FlaskConical, History, LayoutDashboard, Microscope, Sprout, Wheat } from 'lucide-react'
 import { apiConfig, isDemoMode } from '../../services/apiConfig.js'
 import { useHealth } from '../../hooks/useHealth.js'
 import Logo from '../Logo.jsx'
 
 const NAV = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/soil', label: 'Soil test', icon: Microscope },
   { to: '/recommend', label: 'Recommend', icon: Sprout },
   { to: '/history', label: 'History', icon: History },
   { to: '/crops', label: 'Crops', icon: Wheat },
@@ -71,11 +72,11 @@ export default function AppShell() {
         </footer>
       </main>
 
-      <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
         {NAV.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${isActive ? 'text-leaf-700' : 'text-muted'}`}>
+          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `flex flex-col items-center gap-1 px-0.5 py-2.5 text-[11px] font-medium ${isActive ? 'text-leaf-700' : 'text-muted'}`}>
             {({ isActive }) => (<>
-              <span className={`rounded-full px-3.5 py-1 transition ${isActive ? 'bg-leaf-100' : ''}`}><Icon className="size-5" aria-hidden /></span>
+              <span className={`rounded-full px-3 py-1 transition ${isActive ? 'bg-leaf-100' : ''}`}><Icon className="size-5" aria-hidden /></span>
               {label}
             </>)}
           </NavLink>

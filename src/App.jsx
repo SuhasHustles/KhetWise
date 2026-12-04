@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import AppShell from './components/layout/AppShell.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Recommend from './pages/Recommend.jsx'
+import SoilTest from './pages/SoilTest.jsx'
 import History from './pages/History.jsx'
 import Crops from './pages/Crops.jsx'
 import SoilGuide from './pages/SoilGuide.jsx'
@@ -12,6 +13,7 @@ export default function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<Dashboard />} />
+        <Route path="soil" element={<SoilTest />} />
         <Route path="recommend" element={<Recommend />} />
         <Route path="history" element={<History />} />
         <Route path="crops" element={<Crops />} />

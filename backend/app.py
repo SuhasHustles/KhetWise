@@ -1,15 +1,19 @@
 """KhetWise API. Run:  uvicorn app:app --port 8000   (after `python train.py`)"""
+import asyncio
 import json
 import os
 from pathlib import Path
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field
+
+import soil_extract
 
 MODEL_DIR = Path(__file__).parent / "model"
 try:
@@ -49,7 +53,8 @@ async def validation_handler(_, exc: RequestValidationError):
 @app.get("/health")
 def health():
     return {"status": "ok", "model": meta["name"], "features": FEATURES, "classes": len(meta["classes"]),
-            "holdout_accuracy": meta["holdout_accuracy"], "trained_at": meta["trained_at"]}
+            "holdout_accuracy": meta["holdout_accuracy"], "trained_at": meta["trained_at"],
+            "ocr": soil_extract.ocr_status()}
 
 
 @app.get("/model-info")
@@ -71,3 +76,26 @@ def predict(reading: Reading):
         "alternatives": [{"crop": str(c), "confidence": float(p)} for c, p in ranked[1:4] if p > 0],
         "model": f"{meta['name']} (hold-out accuracy {meta['holdout_accuracy']:.1%})",
     }
+
+
+# Only two uploads are processed at once so OCR cannot starve the prediction endpoint.
+_ocr_slots = asyncio.Semaphore(2)
+
+
+@app.post("/extract-soil")
+async def extract_soil(request: Request, file: UploadFile = File(...)):
+    """Read candidate N, P, K, pH values from a Soil Health Card (PDF or image).
+
+    The file is processed in memory and never stored. The values returned are
+    candidates only: the app makes the farmer confirm them before predicting.
+    """
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > soil_extract.MAX_BYTES + 64 * 1024:
+        raise HTTPException(status_code=413, detail="The file is larger than 8 MB.")
+    data = await file.read(soil_extract.MAX_BYTES + 1)
+    try:
+        async with _ocr_slots:
+            result = await run_in_threadpool(soil_extract.extract_from_bytes, data)
+    except soil_extract.ExtractError as e:
+        raise HTTPException(status_code=e.status, detail=str(e))
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})

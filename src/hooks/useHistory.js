@@ -24,8 +24,8 @@ function commit(next) {
 const subscribe = (l) => { listeners.add(l); return () => listeners.delete(l) }
 
 export const historyStore = {
-  add(inputs, result) {
-    const entry = { id: `${Date.now()}-${entries.length}`, createdAt: new Date().toISOString(), inputs, result }
+  add(inputs, result, provenance = null) {
+    const entry = { id: `${Date.now()}-${entries.length}`, createdAt: new Date().toISOString(), inputs, result, provenance }
     commit([entry, ...entries].slice(0, LIMIT))
     return entry
   },
