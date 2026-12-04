@@ -60,3 +60,21 @@
   .no-print { display: none !important; }
   body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Report and printing */
+.report[data-demo="true"] { position: relative; }
+.report[data-demo="true"]::after {
+  content: "DEMO · NOT A REAL PREDICTION";
+  position: absolute; inset: 0; z-index: 0;
+  display: grid; place-items: center; text-align: center; padding: 1rem;
+  font-size: 2.4rem; font-weight: 800; letter-spacing: .04em; line-height: 1.2;
+  color: rgb(185 28 28 / .1); transform: rotate(-28deg); pointer-events: none;
+}
+@page { size: A4; margin: 14mm; }
+@media print {
+  main { max-width: none !important; padding: 0 !important; }
+  .report { font-size: 11pt; box-shadow: none; }
+  .report[data-demo="true"]::after { position: fixed; color: rgb(185 28 28 / .14); }
+  .report a { color: inherit; text-decoration: none; }
+  .break-inside-avoid, .report section, .report table tr { break-inside: avoid; }
+}

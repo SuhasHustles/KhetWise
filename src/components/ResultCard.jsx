@@ -1,13 +1,15 @@
-import { CalendarDays, Droplets, FlaskConical, Info, Lightbulb, Printer } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { CalendarDays, Droplets, FileText, FlaskConical, Info, Lightbulb } from 'lucide-react'
 import { FIELDS } from '../config/fields.js'
 import { getCrop } from '../data/cropInfo.js'
 import { formatDate, formatNumber, formatPercent } from '../utils/format.js'
 import { DATASET_UNITS_NOTE } from '../content/soilTesting.js'
+import AlternativesList from './AlternativesList.jsx'
 import FieldArt from './FieldArt.jsx'
 import ProvenanceNotice from './ProvenanceNotice.jsx'
 import RangeRuler from './RangeRuler.jsx'
 
-export default function ResultCard({ entry, stale, printable = true }) {
+export default function ResultCard({ entry, stale }) {
   const { result, inputs, createdAt } = entry
   const crop = getCrop(result.crop)
   const demo = result.source === 'demo'
@@ -21,7 +23,7 @@ export default function ResultCard({ entry, stale, printable = true }) {
         <div className="relative z-10 p-6 pb-3">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm text-white/70">{demo ? 'Demo estimate' : 'Recommended crop'}</p>
+              <p className="text-sm text-white/70">{demo ? 'Demo estimate (not a model prediction)' : 'Recommended crop'}</p>
               <h2 className="mt-1 text-4xl font-bold sm:text-5xl">{crop.name}</h2>
               {crop.known && <p className="mt-2 text-sm text-shoot">{crop.category} crop</p>}
             </div>
@@ -50,18 +52,10 @@ export default function ResultCard({ entry, stale, printable = true }) {
           </p>
         )}
 
-        {result.alternatives?.length > 0 && (
+        {(result.alternatives?.length > 0) && (
           <section>
-            <h3 className="mb-2 text-base font-semibold">Other candidates</h3>
-            <ul className="divide-y divide-line">
-              {result.alternatives.map((a) => (
-                <li key={a.crop} className="flex justify-between py-2 text-sm">
-                  <span>{getCrop(a.crop).name}</span>
-                  {a.confidence !== null && <span className="tabular-nums text-muted">{formatPercent(a.confidence)}</span>}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 text-xs text-muted">These are the next-highest scores from the model. They show which other crops fit the patterns in the data. They are not guaranteed outcomes.</p>
+            <h3 className="mb-3 text-base font-semibold">Ranked candidates</h3>
+            <AlternativesList top={{ crop: result.crop, confidence: hasConfidence ? result.confidence : null }} alternatives={result.alternatives} demo={demo} />
           </section>
         )}
 
@@ -99,7 +93,7 @@ export default function ResultCard({ entry, stale, printable = true }) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <p className="text-xs text-muted">Generated {formatDate(createdAt)}{result.model ? ` by ${result.model}` : ''}</p>
-          {printable && <button type="button" className="btn btn-ghost no-print py-2" onClick={() => window.print()}><Printer className="size-4" aria-hidden />Print report</button>}
+          {entry.id && <Link to={`/report/${entry.id}`} className="btn btn-ghost no-print py-2"><FileText className="size-4" aria-hidden />Open full report</Link>}
         </div>
       </div>
     </article>

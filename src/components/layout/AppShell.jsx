@@ -38,7 +38,7 @@ export default function AppShell() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     const item = NAV.find((n) => n.to === pathname)
-    document.title = `${item?.label ?? 'Page not found'} | KhetWise`
+    document.title = `${item?.label ?? (pathname.startsWith('/report/') ? 'Report' : 'Page not found')} | KhetWise`
   }, [pathname])
 
   return (
