@@ -7,8 +7,5 @@ export const formatPercent = (v) => {
   return `${pct.toFixed(1).replace(/\.0$/, '')}%`
 }
 
-export const formatDate = (iso) => {
-  const d = new Date(iso)
-  if (!iso || Number.isNaN(d.getTime())) return 'Date not recorded'
-  return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
-}
+export const formatDate = (iso) =>
+  new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })

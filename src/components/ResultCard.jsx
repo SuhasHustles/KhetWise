@@ -1,16 +1,13 @@
-import { Link } from 'react-router-dom'
-import { CalendarDays, Droplets, FileText, FlaskConical, Info, Lightbulb } from 'lucide-react'
+import { CalendarDays, Droplets, FlaskConical, Info, Lightbulb, Printer } from 'lucide-react'
 import { FIELDS } from '../config/fields.js'
 import { getCrop } from '../data/cropInfo.js'
 import { formatDate, formatNumber, formatPercent } from '../utils/format.js'
 import { DATASET_UNITS_NOTE } from '../content/soilTesting.js'
-import CropNotes from './CropNotes.jsx'
-import AlternativesList from './AlternativesList.jsx'
 import FieldArt from './FieldArt.jsx'
 import ProvenanceNotice from './ProvenanceNotice.jsx'
 import RangeRuler from './RangeRuler.jsx'
 
-export default function ResultCard({ entry, stale }) {
+export default function ResultCard({ entry, stale, printable = true }) {
   const { result, inputs, createdAt } = entry
   const crop = getCrop(result.crop)
   const demo = result.source === 'demo'
@@ -24,7 +21,7 @@ export default function ResultCard({ entry, stale }) {
         <div className="relative z-10 p-6 pb-3">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm text-white/70">{demo ? 'Demo estimate (not a model prediction)' : 'Recommended crop'}</p>
+              <p className="text-sm text-white/70">{demo ? 'Demo estimate' : 'Recommended crop'}</p>
               <h2 className="mt-1 text-4xl font-bold sm:text-5xl">{crop.name}</h2>
               {crop.known && <p className="mt-2 text-sm text-shoot">{crop.category} crop</p>}
             </div>
@@ -53,10 +50,18 @@ export default function ResultCard({ entry, stale }) {
           </p>
         )}
 
-        {(result.alternatives?.length > 0) && (
+        {result.alternatives?.length > 0 && (
           <section>
-            <h3 className="mb-3 text-base font-semibold">Ranked candidates</h3>
-            <AlternativesList top={{ crop: result.crop, confidence: hasConfidence ? result.confidence : null }} alternatives={result.alternatives} demo={demo} />
+            <h3 className="mb-2 text-base font-semibold">Other candidates</h3>
+            <ul className="divide-y divide-line">
+              {result.alternatives.map((a) => (
+                <li key={a.crop} className="flex justify-between py-2 text-sm">
+                  <span>{getCrop(a.crop).name}</span>
+                  {a.confidence !== null && <span className="tabular-nums text-muted">{formatPercent(a.confidence)}</span>}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-muted">These are the next-highest scores from the model. They show which other crops fit the patterns in the data. They are not guaranteed outcomes.</p>
           </section>
         )}
 
@@ -71,12 +76,6 @@ export default function ResultCard({ entry, stale }) {
               <div className="rounded-xl bg-mist p-3"><dt className="flex items-center gap-1.5 text-xs text-muted"><Droplets className="size-3.5" aria-hidden />Water need</dt><dd className="mt-1 text-sm font-semibold">{crop.water}</dd></div>
             </dl>
             <p className="mt-3 flex gap-2 text-sm"><Lightbulb className="mt-0.5 size-4 shrink-0 text-turmeric" aria-hidden />{crop.tip}</p>
-            {crop.agro && (
-              <details className="mt-3 rounded-xl border border-line p-3">
-                <summary className="min-h-8 text-sm font-semibold">Full growing notes</summary>
-                <div className="mt-3"><CropNotes crop={crop} /></div>
-              </details>
-            )}
           </>) : (
             <p className="flex gap-2 text-sm text-muted"><Info className="mt-0.5 size-4 shrink-0" aria-hidden />No notes for this crop yet. Add it in src/data/cropInfo.js.</p>
           )}
@@ -85,7 +84,7 @@ export default function ResultCard({ entry, stale }) {
         <section>
           <h3 className="text-base font-semibold">{crop.profile ? 'Your inputs against this crop' : 'Your inputs'}</h3>
           {crop.profile ? (<>
-            <p className="mb-4 mt-1 text-xs text-muted">Ranges in the training data: the shaded band covers the middle 90% of {crop.name.toLowerCase()} records in the dataset. The dark pin is your value.</p>
+            <p className="mb-4 mt-1 text-xs text-muted">The shaded band covers the middle 90% of {crop.name.toLowerCase()} records in the reference data. The dark pin is your value.</p>
             <div className="space-y-4">
               {FIELDS.filter((f) => inputs[f.key] !== undefined).map((f) => <RangeRuler key={f.key} field={f} stats={crop.profile[f.key]} value={inputs[f.key]} />)}
             </div>
@@ -100,7 +99,7 @@ export default function ResultCard({ entry, stale }) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <p className="text-xs text-muted">Generated {formatDate(createdAt)}{result.model ? ` by ${result.model}` : ''}</p>
-          {entry.id && <Link to={`/report/${entry.id}`} className="btn btn-ghost no-print py-2"><FileText className="size-4" aria-hidden />Open full report</Link>}
+          {printable && <button type="button" className="btn btn-ghost no-print py-2" onClick={() => window.print()}><Printer className="size-4" aria-hidden />Print report</button>}
         </div>
       </div>
     </article>
