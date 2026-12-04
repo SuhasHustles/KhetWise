@@ -1,5 +1,6 @@
 import { Apple, Banana, Bean, Cherry, Citrus, Coffee, Grape, Nut, Shirt, Sprout, TreePalm, Wheat } from 'lucide-react'
 import profiles from './cropProfiles.json'
+import { AGRONOMY } from './cropAgronomy.js'
 
 export const CATEGORIES = ['Cereal', 'Pulse', 'Fruit', 'Commercial']
 
@@ -39,9 +40,9 @@ export function getCrop(name) {
   const entry = INFO[key]
   const profileKey = Object.keys(profiles.crops).find((k) => normaliseCropKey(k) === key)
   const profile = profileKey ? profiles.crops[profileKey] : null
-  if (!entry) return { key, name: titleCase(name), known: false, Icon: Nut, profile }
+  if (!entry) return { key, name: titleCase(name), known: false, Icon: Nut, profile, agro: null }
   const [label, category, Icon, season, water, summary, tip] = entry
-  return { key, name: label, known: true, category, Icon, season, water, summary, tip, profile }
+  return { key, name: label, known: true, category, Icon, season, water, summary, tip, profile, agro: AGRONOMY[key] ?? null }
 }
 
 export const ALL_CROPS = Object.keys(INFO).map(getCrop).sort((a, b) => a.name.localeCompare(b.name))

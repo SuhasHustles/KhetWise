@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, FileText, FlaskConical, Info, Printer, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, FileText, FlaskConical, Printer, TriangleAlert } from 'lucide-react'
+import CropNotes from '../components/CropNotes.jsx'
 import AlternativesList from '../components/AlternativesList.jsx'
 import { useHistoryEntry } from '../hooks/useHistory.js'
 import { DATASET_UNITS_NOTE } from '../content/soilTesting.js'
@@ -119,17 +120,7 @@ export default function Report() {
         </Section>
 
         <Section n={7} title="About this crop">
-          {crop.known ? (
-            <>
-              <p className="text-sm leading-relaxed">{crop.summary}</p>
-              <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-                <div><dt className="text-xs text-muted">Typical season</dt><dd className="font-semibold">{crop.season}</dd></div>
-                <div><dt className="text-xs text-muted">Water need</dt><dd className="font-semibold">{crop.water}</dd></div>
-              </dl>
-              <p className="mt-3 text-sm"><strong>Note:</strong> {crop.tip}</p>
-              <p className="mt-2 text-xs text-muted">General background. Seasons and practice vary by region and variety.</p>
-            </>
-          ) : <p className="flex gap-2 text-sm text-muted"><Info className="mt-0.5 size-4 shrink-0" aria-hidden />No background notes are available for this crop.</p>}
+          <CropNotes crop={crop} />
         </Section>
 
         <Section n={8} title="Precautions">

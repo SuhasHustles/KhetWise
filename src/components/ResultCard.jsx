@@ -4,6 +4,7 @@ import { FIELDS } from '../config/fields.js'
 import { getCrop } from '../data/cropInfo.js'
 import { formatDate, formatNumber, formatPercent } from '../utils/format.js'
 import { DATASET_UNITS_NOTE } from '../content/soilTesting.js'
+import CropNotes from './CropNotes.jsx'
 import AlternativesList from './AlternativesList.jsx'
 import FieldArt from './FieldArt.jsx'
 import ProvenanceNotice from './ProvenanceNotice.jsx'
@@ -70,6 +71,12 @@ export default function ResultCard({ entry, stale }) {
               <div className="rounded-xl bg-mist p-3"><dt className="flex items-center gap-1.5 text-xs text-muted"><Droplets className="size-3.5" aria-hidden />Water need</dt><dd className="mt-1 text-sm font-semibold">{crop.water}</dd></div>
             </dl>
             <p className="mt-3 flex gap-2 text-sm"><Lightbulb className="mt-0.5 size-4 shrink-0 text-turmeric" aria-hidden />{crop.tip}</p>
+            {crop.agro && (
+              <details className="mt-3 rounded-xl border border-line p-3">
+                <summary className="min-h-8 text-sm font-semibold">Full growing notes</summary>
+                <div className="mt-3"><CropNotes crop={crop} /></div>
+              </details>
+            )}
           </>) : (
             <p className="flex gap-2 text-sm text-muted"><Info className="mt-0.5 size-4 shrink-0" aria-hidden />No notes for this crop yet. Add it in src/data/cropInfo.js.</p>
           )}
@@ -78,7 +85,7 @@ export default function ResultCard({ entry, stale }) {
         <section>
           <h3 className="text-base font-semibold">{crop.profile ? 'Your inputs against this crop' : 'Your inputs'}</h3>
           {crop.profile ? (<>
-            <p className="mb-4 mt-1 text-xs text-muted">The shaded band covers the middle 90% of {crop.name.toLowerCase()} records in the reference data. The dark pin is your value.</p>
+            <p className="mb-4 mt-1 text-xs text-muted">Ranges in the training data: the shaded band covers the middle 90% of {crop.name.toLowerCase()} records in the dataset. The dark pin is your value.</p>
             <div className="space-y-4">
               {FIELDS.filter((f) => inputs[f.key] !== undefined).map((f) => <RangeRuler key={f.key} field={f} stats={crop.profile[f.key]} value={inputs[f.key]} />)}
             </div>
