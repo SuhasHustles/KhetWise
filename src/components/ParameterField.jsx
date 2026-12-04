@@ -19,7 +19,7 @@ export default function ParameterField({ field, value, error, warning, onChange,
           onWheel={(e) => e.currentTarget.blur()}
           aria-invalid={Boolean(error)} aria-describedby={`${id}-help`}
           className={`input pr-20 tabular-nums ${error ? 'border-red-600! bg-red-50' : ''}`} />
-        <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-muted">{field.unit}</span>
+        {field.unit && <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-muted">{field.unit}</span>}
       </div>
       <input type="range" aria-label={`${field.label} slider`} min={Math.floor(ref.min)} max={Math.ceil(ref.max)} step={field.step}
         value={value === '' || !Number.isFinite(numeric) ? ref.median : numeric}

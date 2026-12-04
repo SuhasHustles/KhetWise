@@ -10,7 +10,7 @@ function Tip({ active, payload, unit }) {
   return (
     <div className="rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm shadow-lg">
       <p className="font-semibold">{d.name}</p>
-      <p>Median {formatNumber(d.median)} {unit}</p>
+      <p>Median {formatNumber(d.median)}{unit ? ` ${unit}` : ''}</p>
       <p className="text-xs text-muted">Middle 90%: {formatNumber(d.low)} to {formatNumber(d.high)}</p>
     </div>
   )
@@ -25,7 +25,7 @@ export default function CropComparisonChart() {
   return (
     <section className="panel p-5 sm:p-6">
       <h2 className="text-xl font-semibold">How crops differ</h2>
-      <p className="mt-1 text-sm text-muted">Median {field.label.toLowerCase()} for each crop in the reference data ({field.unit}).</p>
+      <p className="mt-1 text-sm text-muted">Median {field.label.toLowerCase()} for each crop in the reference data{field.unit ? ` (${field.unit})` : ' (unit not defined in the dataset)'}.</p>
       <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Feature to compare">
         {FIELDS.map((f) => <button key={f.key} type="button" className="chip" aria-pressed={f.key === key} onClick={() => setKey(f.key)}>{f.short}</button>)}
       </div>
